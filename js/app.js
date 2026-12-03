@@ -152,6 +152,7 @@ function openPickupDetails() {
 }
 
 function useCurrentLocation() {
+  if (els.useLocation.disabled) return;
   els.pickupError.hidden = true;
   els.locationStatus.hidden = true;
   els.locationLink.hidden = true;
@@ -161,9 +162,6 @@ function useCurrentLocation() {
     els.pickupError.hidden = false;
     return;
   }
-  // Reserve the tab during the click so asynchronous permission does not block it.
-  const mapsWindow = window.open('about:blank', '_blank');
-  if (mapsWindow) mapsWindow.opener = null;
   const submit = $('[type="submit"]', els.pickupForm);
   els.useLocation.disabled = true;
   submit.disabled = true;
@@ -183,22 +181,17 @@ function useCurrentLocation() {
     els.pickupForm.elements.namedItem('mapsUrl').value = url;
     els.locationLink.href = url;
     els.locationLink.hidden = false;
-    const canNavigate = mapsWindow && !mapsWindow.closed;
-    if (canNavigate) mapsWindow.location.replace(url);
-    els.locationStatus.textContent = canNavigate
-      ? 'Ubicación agregada. Revisá en Google Maps que el punto sea correcto.'
-      : 'Ubicación agregada. Tocá «Abrir en Google Maps» para revisarla; la pestaña no se pudo abrir.';
+    els.locationStatus.textContent = 'Ubicación agregada. Tocá «Abrir en Google Maps» para revisar el punto antes de continuar.';
     finish();
   }, (error) => {
-    if (mapsWindow && !mapsWindow.closed) mapsWindow.close();
-    const reason = error.code === 1 ? 'No se autorizó el acceso a tu ubicación.'
-      : error.code === 3 ? 'Se agotó el tiempo para obtener tu ubicación.'
-        : 'No se pudo obtener tu ubicación.';
+    const reason = error.code === 1 ? 'El acceso a tu ubicación está bloqueado. Habilitá el permiso para este sitio en la configuración del navegador.'
+      : error.code === 3 ? 'Se agotó el tiempo para obtener tu ubicación. Comprobá que la ubicación del dispositivo esté activada.'
+        : 'No se pudo obtener tu ubicación. Comprobá la conexión y que la ubicación del dispositivo esté activada.';
     els.locationStatus.hidden = true;
     els.pickupError.textContent = `${reason} Podés reintentar o pegar el enlace de Google Maps manualmente.`;
     els.pickupError.hidden = false;
     finish();
-  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 });
 }
 
 function showWizardStep(step, focus = false) {
