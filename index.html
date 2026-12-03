@@ -184,6 +184,7 @@
           <p data-pickup-summary>Completá los datos para enviar tu pedido.</p>
           <button class="link-button" type="button" data-edit-pickup>Editar datos de retiro</button>
         </section>
+        <p class="cart-disclaimer">Enviá tu ubicación por WhatsApp para que podamos cotizar el envío y encontrar el lugar de entrega con mayor precisión.</p>
         <div class="cart-empty" data-cart-empty><span aria-hidden="true">♡</span><h3>Tu pedido está vacío</h3><p>Elegí un tamaño y tus gustos favoritos para empezar.</p><button class="button button-outline" type="button" data-close-cart>Elegir helado</button></div>
         <ul class="cart-list" data-cart-list></ul>
       </div>
@@ -203,22 +204,16 @@
       <p class="eyebrow eyebrow-dark">BIENVENIDO A FAVELA</p>
       <h2 id="pickup-title">¿A nombre de quién?</h2>
       <p id="pickup-description">Completá tus datos de retiro. Los incluiremos en tu pedido de WhatsApp.</p>
-      <p class="pickup-required-note">Los campos con * son obligatorios.</p>
       <label for="pickup-name">Nombre de quien retira *</label>
       <input id="pickup-name" name="name" type="text" autocomplete="name" required maxlength="100" pattern=".*\S.*" autofocus>
       <label for="pickup-dock">Muelle *</label>
       <input id="pickup-dock" name="dock" type="text" required maxlength="100" pattern=".*\S.*">
       <label for="pickup-river">Río *</label>
       <input id="pickup-river" name="river" type="text" required maxlength="100" pattern=".*\S.*">
-      <label for="pickup-maps">Link de Google Maps <span>(opcional)</span></label>
-      <input id="pickup-maps" name="mapsUrl" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/…" maxlength="2048" aria-describedby="pickup-maps-hint">
-      <small id="pickup-maps-hint">Usamos tu ubicación para cotizar el envío correctamente y entregar tu pedido en el lugar indicado. Pegá el enlace o usá tu ubicación actual. Te pediremos permiso para completar el enlace; después podés abrirlo en Google Maps y revisar el punto.</small>
-      <button class="button button-outline" type="button" data-use-location>Usar mi ubicación actual</button>
-      <p class="pickup-location-status" data-location-status role="status" hidden></p>
-      <a class="pickup-maps-link" data-location-link target="_blank" rel="noopener noreferrer" hidden>Abrir en Google Maps ↗</a>
+      <p>Enviá tu ubicación por WhatsApp para que podamos cotizar el envío y encontrar el lugar de entrega con mayor precisión.</p>
       <p class="flavor-validation" data-pickup-error role="alert" hidden></p>
       <button class="button button-primary button-block" type="submit">Guardar y continuar</button>
-      <p class="pickup-privacy">Estos datos se usan solo en esta página y no se guardan en el navegador.</p>
+      <p class="pickup-privacy">Estos datos se mantienen solo durante esta visita y se incluyen en el pedido de WhatsApp.</p>
     </form>
   </dialog>
 

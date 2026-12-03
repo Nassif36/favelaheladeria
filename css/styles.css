@@ -487,13 +487,10 @@ html[data-theme="catalogo"] .product-image { background: var(--paper); }
 .pickup-dialog .eyebrow { margin: 0; }
 .pickup-dialog p { margin: 0 0 5px; font-size: .85rem; }
 .pickup-dialog label { margin-top: 5px; font-size: .85rem; font-weight: 750; }
-.pickup-dialog label span, .pickup-dialog small, .pickup-required-note, .pickup-privacy { color: var(--muted); font-weight: 400; }
+.pickup-privacy { color: var(--muted); font-weight: 400; }
 .pickup-dialog input { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #d6c6d3; border-radius: 10px; background: #fff; color: var(--ink); font-size: 1rem; }
-.pickup-dialog small { font-size: .75rem; }
 .pickup-dialog .button { margin-top: 10px; }
 .pickup-dialog .pickup-privacy { margin-top: 5px; font-size: .72rem; }
-.pickup-location-status { color: #176f70; }
-.pickup-maps-link { justify-self: start; padding: 8px 0; color: #ae2468; font-size: .85rem; font-weight: 750; text-underline-offset: 3px; }
 .pickup-summary { margin-bottom: 20px; padding: 14px; border: 1px solid var(--surface-border); border-radius: 12px; background: var(--surface-tint); }
 .pickup-summary h3 { margin: 0 0 5px; font-size: .9rem; }
 .pickup-summary p { margin: 0 0 8px; font-size: .8rem; overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-import { formatMoney, formatQuantity } from './format.js';
+import { formatMoney } from './format.js';
 import { normalizePickupDetails } from './pickup.js';
 
 export function buildOrderMessage(items, productsById, businessName = 'Heladería Favela', pickupDetails = null) {
@@ -10,11 +10,12 @@ export function buildOrderMessage(items, productsById, businessName = 'Heladerí
     if (!product) throw new Error('El pedido contiene un producto que no está en el catálogo.');
     const price = product.price === null
       ? 'precio a consultar'
-      : `${formatMoney(product.price)} por unidad`;
+      : formatMoney(product.price);
     if (product.price === null) missingPrices = true;
     else pricedSubtotal += product.price * item.quantity;
     const options = item.options?.length ? ` · Gustos: ${item.options.join(', ')}` : '';
-    return `- ${product.name}: ${formatQuantity(item.quantity)} · ${price}${options}`;
+    const quantity = item.quantity > 1 ? `${item.quantity} × ` : '';
+    return `- ${product.name}: ${quantity}${price}${options}`;
   });
   const subtotal = pricedSubtotal > 0
     ? `${missingPrices ? 'Subtotal parcial estimado de productos con precio' : 'Subtotal estimado'}: ${formatMoney(pricedSubtotal)}`
@@ -26,14 +27,14 @@ export function buildOrderMessage(items, productsById, businessName = 'Heladerí
       '',
       `Nombre de quien retira: ${pickup.name}`,
       `Muelle: ${pickup.dock}`,
-      `Río: ${pickup.river}`,
-      ...(pickup.mapsUrl ? [`Google Maps: ${pickup.mapsUrl}`] : [])
+      `Río: ${pickup.river}`
     ] : []),
     '',
     ...lines,
     ...(subtotal ? ['', subtotal] : []),
     '',
-    'El pedido no reserva productos y queda sujeto a confirmación de sabores y disponibilidad.',
+    'Compartiré mi ubicación por WhatsApp para cotizar el envío.',
+    'El pedido no reserva productos y queda sujeto a confirmación de disponibilidad.',
     `Consulta preparada desde ${businessName}.`
   ].join('\n');
 }

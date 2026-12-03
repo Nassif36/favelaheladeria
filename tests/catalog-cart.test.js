@@ -134,19 +134,13 @@ test('el carrito retira combinaciones guardadas que superan el nuevo límite', (
   assert.equal(cart.isEmpty(), true);
 });
 
-test('los datos de retiro exigen nombre, muelle y río y admiten Maps opcional', () => {
+test('los datos de retiro exigen nombre, muelle y río', () => {
   const valid = { name: ' Prueba ', dock: ' Muelle de prueba ', river: ' Río de prueba ' };
-  assert.deepEqual(normalizePickupDetails(valid), {
-    name: 'Prueba', dock: 'Muelle de prueba', river: 'Río de prueba', mapsUrl: ''
-  });
+  assert.deepEqual(normalizePickupDetails(valid), { name: 'Prueba', dock: 'Muelle de prueba', river: 'Río de prueba' });
   for (const field of ['name', 'dock', 'river']) {
-    assert.throws(() => normalizePickupDetails({ ...valid, [field]: '   ' }), /Completá/);
-  }
-  for (const mapsUrl of ['https://maps.app.goo.gl/ejemplo', 'https://www.google.com/maps?q=-34,-58', 'https://goo.gl/maps/ejemplo']) {
-    assert.equal(normalizePickupDetails({ ...valid, mapsUrl }).mapsUrl, mapsUrl);
-  }
-  for (const mapsUrl of ['no-es-url', 'javascript:alert(1)', 'https://google.com.ejemplo.org/maps', 'https://www.google.com/search?q=maps']) {
-    assert.throws(() => normalizePickupDetails({ ...valid, mapsUrl }), /enlace/);
+    for (const value of ['', '   ', 'Texto\nOtro', 'x'.repeat(101)]) {
+      assert.throws(() => normalizePickupDetails({ ...valid, [field]: value }), /Completá/);
+    }
   }
 });
 
@@ -204,22 +198,26 @@ test('WhatsApp presenta una consulta sin inventar totales ni confirmar una compr
   assert.doesNotMatch(message, /Subtotal|\$0/);
   const mixed = buildOrderMessage([{ id: unknown.id, quantity: 1 }, { id: known.id, quantity: 2 }], byId);
   assert.match(mixed, /Subtotal parcial estimado/);
+  assert.match(mixed, /Yerba: precio a consultar/);
+  assert.match(mixed, /Arroz: 2 × \$\s*1\.250/);
+  assert.doesNotMatch(mixed, /\b(?:unidad|unidades)\b/);
   const iceCream = product({ id: 'helado', name: 'Helado · 1/4 kg', price: 7000 });
   const iceCreamMessage = buildOrderMessage(
     [{ id: iceCream.id, quantity: 1, options: ['Chocolate', 'Vainilla'] }],
     new Map([[iceCream.id, iceCream]])
   );
   assert.match(iceCreamMessage, /Gustos: Chocolate, Vainilla/);
+  assert.match(iceCreamMessage, /Helado · 1\/4 kg: \$\s*7\.000/);
+  assert.doesNotMatch(iceCreamMessage, /1 unidad|por unidad/);
   assert.match(iceCreamMessage, /Subtotal estimado: \$\s*7\.000/);
   assert.doesNotMatch(iceCreamMessage, /referencia/i);
-  const pickup = { name: 'Prueba', dock: 'Muelle de prueba', river: 'Río de prueba', mapsUrl: 'https://maps.app.goo.gl/ejemplo' };
+  const pickup = { name: 'Prueba', dock: 'Muelle de prueba', river: 'Río de prueba' };
   const pickupMessage = buildOrderMessage([{ id: known.id, quantity: 1 }], byId, 'Favela', pickup);
   assert.match(pickupMessage, /Nombre de quien retira: Prueba/);
   assert.match(pickupMessage, /Muelle: Muelle de prueba/);
   assert.match(pickupMessage, /Río: Río de prueba/);
-  assert.match(pickupMessage, /Google Maps: https:\/\/maps.app.goo.gl\/ejemplo/);
-  const withoutMaps = buildOrderMessage([{ id: known.id, quantity: 1 }], byId, 'Favela', { ...pickup, mapsUrl: '' });
-  assert.doesNotMatch(withoutMaps, /Google Maps:/);
+  assert.match(pickupMessage, /Compartiré mi ubicación por WhatsApp/);
+  assert.doesNotMatch(pickupMessage, /Google Maps:/);
   const url = new URL(buildWhatsAppUrl('5491168936322', mixed));
   assert.equal(url.hostname, 'wa.me');
   assert.equal(url.searchParams.get('text'), mixed);

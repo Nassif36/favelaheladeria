@@ -41,9 +41,6 @@ const els = {
   pickupForm: $('[data-pickup-form]'),
   pickupError: $('[data-pickup-error]'),
   pickupSummary: $('[data-pickup-summary]'),
-  useLocation: $('[data-use-location]'),
-  locationStatus: $('[data-location-status]'),
-  locationLink: $('[data-location-link]'),
   dialog: $('[data-cart-dialog]'),
   cartList: $('[data-cart-list]'),
   cartEmpty: $('[data-cart-empty]'),
@@ -142,56 +139,10 @@ function orderMessage() {
 
 function openPickupDetails() {
   els.pickupError.hidden = true;
-  els.locationStatus.hidden = true;
-  els.locationLink.hidden = true;
-  els.locationLink.removeAttribute('href');
-  for (const key of ['name', 'dock', 'river', 'mapsUrl']) {
+  for (const key of ['name', 'dock', 'river']) {
     els.pickupForm.elements.namedItem(key).value = state.pickup?.[key] || '';
   }
   els.pickupDialog.showModal();
-}
-
-function useCurrentLocation() {
-  if (els.useLocation.disabled) return;
-  els.pickupError.hidden = true;
-  els.locationStatus.hidden = true;
-  els.locationLink.hidden = true;
-  els.locationLink.removeAttribute('href');
-  if (!window.isSecureContext || !navigator.geolocation) {
-    els.pickupError.textContent = 'La ubicación requiere HTTPS y un navegador compatible. Podés pegar el enlace de Google Maps manualmente.';
-    els.pickupError.hidden = false;
-    return;
-  }
-  const submit = $('[type="submit"]', els.pickupForm);
-  els.useLocation.disabled = true;
-  submit.disabled = true;
-  els.useLocation.textContent = 'Buscando tu ubicación…';
-  els.useLocation.setAttribute('aria-busy', 'true');
-  els.locationStatus.textContent = 'Autorizá el acceso a tu ubicación en el navegador.';
-  els.locationStatus.hidden = false;
-
-  function finish() {
-    els.useLocation.disabled = false;
-    submit.disabled = false;
-    els.useLocation.textContent = 'Usar mi ubicación actual';
-    els.useLocation.removeAttribute('aria-busy');
-  }
-  navigator.geolocation.getCurrentPosition(({ coords }) => {
-    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${coords.latitude},${coords.longitude}`)}`;
-    els.pickupForm.elements.namedItem('mapsUrl').value = url;
-    els.locationLink.href = url;
-    els.locationLink.hidden = false;
-    els.locationStatus.textContent = 'Ubicación agregada. Tocá «Abrir en Google Maps» para revisar el punto antes de continuar.';
-    finish();
-  }, (error) => {
-    const reason = error.code === 1 ? 'El acceso a tu ubicación está bloqueado. Habilitá el permiso para este sitio en la configuración del navegador.'
-      : error.code === 3 ? 'Se agotó el tiempo para obtener tu ubicación. Comprobá que la ubicación del dispositivo esté activada.'
-        : 'No se pudo obtener tu ubicación. Comprobá la conexión y que la ubicación del dispositivo esté activada.';
-    els.locationStatus.hidden = true;
-    els.pickupError.textContent = `${reason} Podés reintentar o pegar el enlace de Google Maps manualmente.`;
-    els.pickupError.hidden = false;
-    finish();
-  }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 });
 }
 
 function showWizardStep(step, focus = false) {
@@ -342,9 +293,8 @@ function addExtra(productId) {
 
 function bindEvents() {
   els.pickupDialog.addEventListener('cancel', (event) => {
-    if (!state.pickup || els.useLocation.disabled) event.preventDefault();
+    if (!state.pickup) event.preventDefault();
   });
-  els.useLocation.addEventListener('click', useCurrentLocation);
   els.pickupForm.addEventListener('submit', (event) => {
     event.preventDefault();
     try {
@@ -354,7 +304,7 @@ function bindEvents() {
       els.pickupError.hidden = false;
       return;
     }
-    els.pickupSummary.textContent = `${state.pickup.name} · Muelle: ${state.pickup.dock} · Río: ${state.pickup.river}${state.pickup.mapsUrl ? ' · Google Maps incluido' : ''}`;
+    els.pickupSummary.textContent = `${state.pickup.name} · Muelle: ${state.pickup.dock} · Río: ${state.pickup.river}`;
     els.pickupDialog.close();
     renderCart();
   });
