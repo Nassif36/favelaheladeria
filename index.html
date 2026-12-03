@@ -41,7 +41,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span aria-hidden="true">✦</span> UNA PAUSA CON SABOR A FELICIDAD</p>
           <h1>Tu próximo<br><em>gusto favorito</em></h1>
-          <p class="hero-lead">Cremoso, frutal, bien chocolatoso. Elegí hasta tres gustos y armá tu helado como más te gusta.</p>
+          <p class="hero-lead">Cremoso, frutal, bien chocolatoso. Elegí tu tamaño y combiná tus gustos favoritos.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#sabores">Armar mi helado <span aria-hidden="true">→</span></a>
             <a class="button button-hero-outline" href="#precios">Ver tamaños y precios</a>
@@ -59,7 +59,7 @@
     <section class="highlights" aria-label="Lo mejor de Favela">
       <div class="container highlights-inner">
         <div><span class="highlight-icon"><svg class="icon" aria-hidden="true"><use href="#i-scoop"></use></svg></span><p><strong>31 sabores</strong><small>Para probar y combinar</small></p></div>
-        <div><span class="highlight-icon highlight-icon-pink"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></span><p><strong>Hasta 3 gustos</strong><small>En cada presentación</small></p></div>
+        <div><span class="highlight-icon highlight-icon-pink"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></span><p><strong>Hasta 4 gustos</strong><small>Según la presentación</small></p></div>
         <div><span class="highlight-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></span><p><strong>Pedí por WhatsApp</strong><small>Confirmamos disponibilidad</small></p></div>
       </div>
     </section>
@@ -67,7 +67,7 @@
     <section id="sabores" class="ice-cream-section" aria-labelledby="ice-cream-title">
       <div class="container">
         <div class="section-heading">
-          <div><p class="eyebrow eyebrow-dark">ELEGÍ, COMBINÁ, DISFRUTÁ</p><h2 id="ice-cream-title">Armá tu helado</h2><p>Un tamaño, hasta tres gustos y algo rico para acompañar.</p></div>
+          <div><p class="eyebrow eyebrow-dark">ELEGÍ, COMBINÁ, DISFRUTÁ</p><h2 id="ice-cream-title">Armá tu helado</h2><p>Un tamaño, tus gustos favoritos y algo rico para acompañar.</p></div>
           <span class="section-decoration" aria-hidden="true">✿</span>
         </div>
 
@@ -89,12 +89,13 @@
           <form id="ice-cream-form" data-ice-cream-form>
             <fieldset class="ice-cream-fields" data-ice-cream-fields disabled>
               <div class="selector-step wizard-panel" data-wizard-panel="1">
-                <div class="selector-step-heading"><span class="step-badge">01</span><div><h3 tabindex="-1" data-wizard-heading>Elegí el tamaño</h3><p>Todos los precios son de referencia.</p></div></div>
+                <div class="selector-step-heading"><span class="step-badge">01</span><div><h3 tabindex="-1" data-wizard-heading>Elegí el tamaño</h3><p>Cada tamaño tiene su combinación de sabores.</p></div></div>
                 <div class="ice-cream-portions" data-ice-cream-portions role="radiogroup" aria-label="Presentación del helado"></div>
                 <button class="button button-primary wizard-only wizard-next" type="button" data-wizard-next="1" disabled>Continuar a gustos <span aria-hidden="true">→</span></button>
               </div>
               <div class="selector-step flavor-step wizard-panel" data-wizard-panel="2">
-                <div class="selector-step-heading"><span class="step-badge step-badge-turquoise">02</span><div><h3 tabindex="-1" data-wizard-heading>Elegí tus gustos</h3><p>Podés elegir de uno a tres sabores.</p></div><strong class="flavor-counter"><span data-ice-cream-count aria-live="polite">0 de 3</span> gustos</strong></div>
+                <div class="selector-step-heading"><span class="step-badge step-badge-turquoise">02</span><div><h3 tabindex="-1" data-wizard-heading>Elegí tus gustos</h3><p data-flavor-guidance>Primero elegí un tamaño.</p></div><strong class="flavor-counter"><span data-ice-cream-count aria-live="polite">0</span> gustos</strong></div>
+                <p class="flavor-validation" data-flavor-error role="status" hidden></p>
                 <p class="wizard-selection wizard-only" data-wizard-portion></p>
                 <div class="flavor-tools"><span>Elegí tus favoritos</span><button class="link-button" type="button" data-clear-flavors>Limpiar selección</button></div>
                 <div class="ice-cream-flavors" data-ice-cream-flavors></div>
@@ -113,7 +114,7 @@
               <div class="wizard-summary">
                 <p><span>Tamaño</span><strong data-wizard-summary-portion></strong></p>
                 <p><span>Gustos</span><strong data-wizard-summary-flavors></strong></p>
-                <p><span>Precio de referencia</span><strong data-wizard-summary-price></strong></p>
+                <p><span>Precio</span><strong data-wizard-summary-price></strong></p>
               </div>
             </div>
             <div class="ice-cream-extras">
@@ -151,7 +152,7 @@
         <div class="how-intro"><p class="eyebrow">ASÍ DE FÁCIL</p><h2>Unos pasos<br><em>y a disfrutar.</em></h2><p>Prepará tu pedido online y escribinos. Te confirmamos disponibilidad y coordinamos la entrega.</p></div>
         <ol class="how-steps">
           <li><span>01</span><div><strong>Elegí tu tamaño</strong><p>Desde 1/4 kg hasta 2 kg para compartir.</p></div></li>
-          <li><span>02</span><div><strong>Combiná tus gustos</strong><p>Podés elegir hasta tres de nuestros sabores.</p></div></li>
+          <li><span>02</span><div><strong>Combiná tus gustos</strong><p>Hasta 2 sabores en 1/4 kg, 3 en 1/2 kg, 4 en 1 kg y 8 en 2 kg.</p></div></li>
           <li><span>03</span><div><strong>Mandanos tu pedido</strong><p>Lo revisamos juntos por WhatsApp.</p></div></li>
         </ol>
       </div>
@@ -178,6 +179,11 @@
     <div class="drawer-inner">
       <header class="drawer-header"><div><p class="eyebrow eyebrow-dark">CASI LISTO</p><h2 id="cart-title">Tu pedido</h2></div><button class="icon-button" type="button" data-close-cart aria-label="Cerrar pedido">×</button></header>
       <div class="drawer-body">
+        <section class="pickup-summary" aria-label="Datos de retiro">
+          <h3>Datos de retiro</h3>
+          <p data-pickup-summary>Completá los datos para enviar tu pedido.</p>
+          <button class="link-button" type="button" data-edit-pickup>Editar datos de retiro</button>
+        </section>
         <div class="cart-empty" data-cart-empty><span aria-hidden="true">♡</span><h3>Tu pedido está vacío</h3><p>Elegí un tamaño y tus gustos favoritos para empezar.</p><button class="button button-outline" type="button" data-close-cart>Elegir helado</button></div>
         <ul class="cart-list" data-cart-list></ul>
       </div>
@@ -190,6 +196,30 @@
         <button class="link-button" type="button" data-clear-cart hidden>Vaciar pedido</button>
       </footer>
     </div>
+  </dialog>
+
+  <dialog class="pickup-dialog" data-pickup-dialog aria-labelledby="pickup-title" aria-describedby="pickup-description">
+    <form data-pickup-form>
+      <p class="eyebrow eyebrow-dark">BIENVENIDO A FAVELA</p>
+      <h2 id="pickup-title">¿A nombre de quién?</h2>
+      <p id="pickup-description">Completá tus datos de retiro. Los incluiremos en tu pedido de WhatsApp.</p>
+      <p class="pickup-required-note">Los campos con * son obligatorios.</p>
+      <label for="pickup-name">Nombre de quien retira *</label>
+      <input id="pickup-name" name="name" type="text" autocomplete="name" required maxlength="100" pattern=".*\S.*" autofocus>
+      <label for="pickup-dock">Muelle *</label>
+      <input id="pickup-dock" name="dock" type="text" required maxlength="100" pattern=".*\S.*">
+      <label for="pickup-river">Río *</label>
+      <input id="pickup-river" name="river" type="text" required maxlength="100" pattern=".*\S.*">
+      <label for="pickup-maps">Link de Google Maps <span>(opcional)</span></label>
+      <input id="pickup-maps" name="mapsUrl" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/…" maxlength="2048" aria-describedby="pickup-maps-hint">
+      <small id="pickup-maps-hint">Pegá el enlace o usá tu ubicación actual. Te pediremos permiso y abriremos Google Maps en otra pestaña.</small>
+      <button class="button button-outline" type="button" data-use-location>Usar mi ubicación actual</button>
+      <p class="pickup-location-status" data-location-status role="status" hidden></p>
+      <a class="pickup-maps-link" data-location-link target="_blank" rel="noopener noreferrer" hidden>Abrir en Google Maps ↗</a>
+      <p class="flavor-validation" data-pickup-error role="alert" hidden></p>
+      <button class="button button-primary button-block" type="submit">Guardar y continuar</button>
+      <p class="pickup-privacy">Estos datos se usan solo en esta página y no se guardan en el navegador.</p>
+    </form>
   </dialog>
 
   <div class="toast" data-toast role="status" aria-live="polite" hidden></div>

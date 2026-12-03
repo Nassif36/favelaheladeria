@@ -1,6 +1,6 @@
 # Heladería Favela
 
-Tienda de helados artesanales para elegir una presentación, combinar hasta tres gustos y enviar el pedido por WhatsApp. Hecha con HTML, CSS y JavaScript sin dependencias ni compilación; no incluye pagos, reservas ni confirmación automática.
+Tienda de helados artesanales para elegir una presentación, combinar gustos según el tamaño y enviar el pedido por WhatsApp. Hecha con HTML, CSS y JavaScript sin dependencias ni compilación; no incluye pagos, reservas ni confirmación automática.
 
 ## Ejecutar en esta computadora
 
@@ -16,7 +16,7 @@ Abrí `http://127.0.0.1:8080/` para la heladería y `http://127.0.0.1:8080/admin
 
 - La página pública muestra únicamente el configurador de helados de `data\helados.json`; el catálogo general de almacén no aparece en la tienda.
 - `data\catalog.json` y `/admin/` se conservan para administración heredada. El catálogo inicial de ese panel copia **413 productos y 12 categorías** del respaldo validado de `inventario-almacen-pdf`; no se publica en la página de la heladería.
-- Los precios del helado son referencias tomadas de la lista compartida. El pedido no reserva productos; la heladería debe confirmar gustos y disponibilidad por WhatsApp.
+- El pedido no reserva productos; la heladería debe confirmar gustos y disponibilidad por WhatsApp.
 - El WhatsApp se configura en `js\config.js`. Usá el número internacional sin espacios ni signos. Si falta o es inválido, se ofrece copiar el pedido en lugar de enviarlo.
 
 ## Identidad visual
@@ -31,7 +31,11 @@ Los cambios se guardan como **borrador en este navegador** hasta presionar **Gua
 
 El panel importa y exporta CSV y JSON con vista previa. El CSV combina por ID o coincidencia exacta y no elimina los productos ausentes; podés elegir cuáles desactivar. El JSON debe ser un `catalog.json` de esta tienda: puede combinarse o reemplazar el catálogo tras una confirmación. Exportá **JSON** para un respaldo completo: el CSV contiene los campos editables y no incluye datos heredados de stock. La tienda no controla existencias; los valores anteriores se conservan en el JSON sin afectar el carrito. El respaldo JSON y las rutas de imágenes del inventario original tienen otro formato; para importar esa copia utilizá el procedimiento de la sección final.
 
-El configurador de helados está en `data\helados.json`: allí se mantienen los gustos, las cuatro presentaciones y sus precios de referencia, además de los extras. En móvil se presenta en pasos de tamaño, gustos y confirmación; los extras se agregan directamente al pedido. La paleta visual está en `css\styles.css`; el selector usa muestras con gradientes y textura generada desde `assets\img\helado-texturas.webp`. Cada helado permite elegir hasta tres gustos; la selección se conserva en la consulta y se incluye en el mensaje de WhatsApp.
+El configurador de helados está en `data\helados.json`: allí se mantienen los gustos, las cuatro presentaciones, sus precios y el límite `maxFlavors`, además de los extras. Los límites son 2 sabores para 1/4 kg, 3 para 1/2 kg, 4 para 1 kg y 8 para 2 kg. Si se reduce el tamaño con demasiados sabores seleccionados, se pide quitar gustos antes de continuar, sin borrarlos automáticamente. Las combinaciones guardadas que exceden el nuevo límite se retiran del carrito con un aviso. En móvil se presenta en pasos de tamaño, gustos y confirmación; los extras se agregan directamente al pedido. La paleta visual está en `css\styles.css`; el selector usa muestras con gradientes y textura generada desde `assets\img\helado-texturas.webp`. La selección se conserva en la consulta y se incluye en el mensaje de WhatsApp.
+
+Al abrir la página, un formulario solicita nombre de quien retira, muelle y río obligatorios, con un enlace de Google Maps opcional. Se incluyen en WhatsApp y en la copia del pedido; se pueden editar desde el carrito. Estos datos se mantienen solo en memoria durante la visita, no en almacenamiento persistente, y se vuelven a solicitar al recargar.
+
+**Usar mi ubicación actual** solicita permiso de geolocalización, completa el enlace con las coordenadas y abre Google Maps para revisar el punto. Requiere HTTPS (o localhost) y un navegador compatible. Si se rechaza el permiso o falla la ubicación, se informa el problema y se conserva la opción de pegar un enlace manualmente. Si la nueva pestaña está bloqueada o se cierra, queda disponible **Abrir en Google Maps**.
 
 Para las fotos hay dos caminos, y ambos siguen disponibles: **Subir imagen…** abre el explorador de archivos de Windows, convierte la foto a WebP (hasta 800 px) y la sube al sitio, o podés escribir una ruta existente en `assets/products/` o una URL HTTPS sin claves ni tokens. La subida funciona con el servidor local (guarda el archivo en `assets\products`) y con Cloudflare Pages (lo guarda en GitHub y pide la contraseña del admin); en modo de exportación está deshabilitada. Cada archivo se llama `nombre-del-producto-<huella>.webp`, así que una subida nunca reemplaza otra foto, y pesa como máximo 1 MB. Cambiar una imagen o galería revoca su autorización hasta que la confirmes de nuevo. Los créditos de la imagen principal se editan en **Créditos**; incluí en modificaciones los autores, licencias y enlaces de todas las fotos adicionales cuando corresponda. Las fotografías anteriores sin confirmación explícita siguen visibles como antes y requieren revisión.
 

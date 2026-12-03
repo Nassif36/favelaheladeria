@@ -1,7 +1,8 @@
 import { SETTINGS } from './config.js';
-import { createCart, MAX_QUANTITY } from './lib/cart.js';
+import { createCart, MAX_FLAVORS, MAX_QUANTITY } from './lib/cart.js';
 import { escapeHtml, formatMoney, formatQuantity } from './lib/format.js';
 import { buildOrderMessage, buildWhatsAppUrl } from './lib/whatsapp.js';
+import { normalizePickupDetails } from './lib/pickup.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -20,6 +21,8 @@ const els = {
   iceCreamFlavors: $('[data-ice-cream-flavors]'),
   iceCreamPortions: $('[data-ice-cream-portions]'),
   iceCreamCount: $('[data-ice-cream-count]'),
+  flavorGuidance: $('[data-flavor-guidance]'),
+  flavorError: $('[data-flavor-error]'),
   iceCreamSubmit: $('[data-ice-cream-submit]'),
   iceCreamExtras: $('[data-ice-cream-extras]'),
   builder: $('.ice-cream-builder'),
@@ -34,6 +37,13 @@ const els = {
   wizardNextFlavors: $('[data-wizard-next="2"]'),
   wizardSubmit: $('[data-wizard-submit]'),
   priceCards: $('[data-price-cards]'),
+  pickupDialog: $('[data-pickup-dialog]'),
+  pickupForm: $('[data-pickup-form]'),
+  pickupError: $('[data-pickup-error]'),
+  pickupSummary: $('[data-pickup-summary]'),
+  useLocation: $('[data-use-location]'),
+  locationStatus: $('[data-location-status]'),
+  locationLink: $('[data-location-link]'),
   dialog: $('[data-cart-dialog]'),
   cartList: $('[data-cart-list]'),
   cartEmpty: $('[data-cart-empty]'),
@@ -51,7 +61,7 @@ const els = {
   error: $('[data-error]')
 };
 
-const state = { products: [], byId: new Map(), loaded: false };
+const state = { products: [], byId: new Map(), loaded: false, pickup: null };
 const mobileWizard = window.matchMedia('(max-width: 760px)');
 
 let toastTimer;
@@ -108,17 +118,87 @@ function selectedPortionId() {
 function updateIceCreamSelection() {
   const selected = $$('[data-ice-cream-flavor]:checked', els.iceCreamFlavors);
   const portion = state.byId.get(selectedPortionId());
-  els.iceCreamCount.textContent = `${selected.length} de 3`;
-  els.iceCreamSubmit.disabled = selected.length === 0 || !portion;
+  const limit = portion?.maxFlavors || 0;
+  const exceedsLimit = selected.length > limit;
+  els.iceCreamCount.textContent = portion ? `${selected.length} de ${limit}` : String(selected.length);
+  els.flavorGuidance.textContent = portion ? `Podés elegir entre 1 y ${limit} sabores.` : 'Primero elegí un tamaño.';
+  els.flavorError.hidden = !exceedsLimit;
+  els.flavorError.textContent = exceedsLimit ? `Este tamaño permite hasta ${limit} sabores. Quitá ${selected.length - limit} para continuar.` : '';
+  els.iceCreamSubmit.disabled = selected.length === 0 || !portion || exceedsLimit;
   els.wizardSubmit.disabled = els.iceCreamSubmit.disabled;
   els.wizardNextPortion.disabled = !portion;
-  els.wizardNextFlavors.disabled = selected.length === 0;
+  els.wizardNextFlavors.disabled = els.iceCreamSubmit.disabled;
   els.wizardPortion.textContent = portion ? `Tu tamaño: ${portion.label} · ${formatMoney(portion.price)}` : '';
   els.wizardSummaryPortion.textContent = portion?.label || '';
   els.wizardSummaryPrice.textContent = portion ? formatMoney(portion.price) : '';
   els.wizardSummaryFlavors.textContent = selected.map((input) => input.value).join(', ');
   $$('[data-ice-cream-flavor]:not(:checked)', els.iceCreamFlavors)
-    .forEach((input) => { input.disabled = selected.length >= 3; });
+    .forEach((input) => { input.disabled = !portion || selected.length >= limit; });
+}
+
+function orderMessage() {
+  return buildOrderMessage(cart.items, state.byId, SETTINGS.businessName, state.pickup);
+}
+
+function openPickupDetails() {
+  els.pickupError.hidden = true;
+  els.locationStatus.hidden = true;
+  els.locationLink.hidden = true;
+  els.locationLink.removeAttribute('href');
+  for (const key of ['name', 'dock', 'river', 'mapsUrl']) {
+    els.pickupForm.elements.namedItem(key).value = state.pickup?.[key] || '';
+  }
+  els.pickupDialog.showModal();
+}
+
+function useCurrentLocation() {
+  els.pickupError.hidden = true;
+  els.locationStatus.hidden = true;
+  els.locationLink.hidden = true;
+  els.locationLink.removeAttribute('href');
+  if (!window.isSecureContext || !navigator.geolocation) {
+    els.pickupError.textContent = 'La ubicación requiere HTTPS y un navegador compatible. Podés pegar el enlace de Google Maps manualmente.';
+    els.pickupError.hidden = false;
+    return;
+  }
+  // Reserve the tab during the click so asynchronous permission does not block it.
+  const mapsWindow = window.open('about:blank', '_blank');
+  if (mapsWindow) mapsWindow.opener = null;
+  const submit = $('[type="submit"]', els.pickupForm);
+  els.useLocation.disabled = true;
+  submit.disabled = true;
+  els.useLocation.textContent = 'Buscando tu ubicación…';
+  els.useLocation.setAttribute('aria-busy', 'true');
+  els.locationStatus.textContent = 'Autorizá el acceso a tu ubicación en el navegador.';
+  els.locationStatus.hidden = false;
+
+  function finish() {
+    els.useLocation.disabled = false;
+    submit.disabled = false;
+    els.useLocation.textContent = 'Usar mi ubicación actual';
+    els.useLocation.removeAttribute('aria-busy');
+  }
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${coords.latitude},${coords.longitude}`)}`;
+    els.pickupForm.elements.namedItem('mapsUrl').value = url;
+    els.locationLink.href = url;
+    els.locationLink.hidden = false;
+    const canNavigate = mapsWindow && !mapsWindow.closed;
+    if (canNavigate) mapsWindow.location.replace(url);
+    els.locationStatus.textContent = canNavigate
+      ? 'Ubicación agregada. Revisá en Google Maps que el punto sea correcto.'
+      : 'Ubicación agregada. Tocá «Abrir en Google Maps» para revisarla; la pestaña no se pudo abrir.';
+    finish();
+  }, (error) => {
+    if (mapsWindow && !mapsWindow.closed) mapsWindow.close();
+    const reason = error.code === 1 ? 'No se autorizó el acceso a tu ubicación.'
+      : error.code === 3 ? 'Se agotó el tiempo para obtener tu ubicación.'
+        : 'No se pudo obtener tu ubicación.';
+    els.locationStatus.hidden = true;
+    els.pickupError.textContent = `${reason} Podés reintentar o pegar el enlace de Google Maps manualmente.`;
+    els.pickupError.hidden = false;
+    finish();
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
 
 function showWizardStep(step, focus = false) {
@@ -139,12 +219,12 @@ function renderIceCreamOptions(data) {
   els.iceCreamPortions.innerHTML = data.portions.map((portion) => `
     <label class="portion-card">
       <input type="radio" name="ice-cream-portion" data-ice-cream-portion value="${escapeHtml(portion.id)}" required>
-      <span class="portion-card-copy"><strong>${escapeHtml(portion.label)}</strong><small>Helado artesanal</small></span>
+      <span class="portion-card-copy"><strong>${escapeHtml(portion.label)}</strong><small>Hasta ${portion.maxFlavors} sabores</small></span>
       <span class="portion-card-price">${formatMoney(portion.price)}</span>
     </label>`).join('');
   els.priceCards.innerHTML = data.portions.map((portion) => `
-    <article class="price-card ${portion.label === '1 kg' ? 'price-card-featured' : ''}">
-      <span>${portion.label === '2 kg' ? 'Promo especial' : 'Precio de referencia'}</span>
+    <article class="price-card ${portion.label === '2 kg' ? 'price-card-featured' : ''}">
+      <span>Hasta ${portion.maxFlavors} sabores${portion.label === '2 kg' ? ' · Promo especial' : ''}</span>
       <h3>${escapeHtml(portion.label)}</h3>
       <strong>${formatMoney(portion.price)}</strong>
     </article>`).join('');
@@ -180,7 +260,7 @@ function cartItemHtml(item, index) {
     ? `<p class="cart-item-options">Gustos: ${item.options.map(escapeHtml).join(', ')}</p>`
     : '';
   return `<li class="cart-item">
-    <div><p class="cart-item-name">${escapeHtml(product.name)}</p>${options}<p class="cart-item-price">${formatMoney(product.price)} · precio de referencia</p></div>
+    <div><p class="cart-item-name">${escapeHtml(product.name)}</p>${options}<p class="cart-item-price">${formatMoney(product.price)}</p></div>
     <button class="cart-remove" type="button" data-cart-remove="${index}" aria-label="Quitar ${escapeHtml(product.name)} de tu pedido">Quitar</button>
     <div class="stepper" role="group" aria-label="Cantidad de ${escapeHtml(product.name)}">
       <button class="step" type="button" data-cart-dec="${index}" aria-label="Quitar una unidad de ${escapeHtml(product.name)}">−</button>
@@ -210,7 +290,7 @@ function renderCart() {
   els.cartCount.hidden = empty;
   els.cartCount.textContent = String(cart.totalUnits);
   els.clearCart.hidden = empty;
-  els.copyOrder.disabled = empty;
+  els.copyOrder.disabled = empty || !state.pickup;
   if (empty) els.manualCopy.hidden = true;
 
   const subtotal = items.reduce((sum, item) => sum + state.byId.get(item.id).price * item.quantity, 0);
@@ -218,14 +298,14 @@ function renderCart() {
   els.estimateLabel.textContent = 'Total estimado';
   els.estimateValue.textContent = formatMoney(subtotal);
 
-  if (empty || !hasWhatsApp) {
+  if (empty || !hasWhatsApp || !state.pickup) {
     els.sendOrder.removeAttribute('href');
     els.sendOrder.setAttribute('aria-disabled', 'true');
   } else {
-    els.sendOrder.href = buildWhatsAppUrl(SETTINGS.whatsappNumber, buildOrderMessage(items, state.byId, SETTINGS.businessName));
+    els.sendOrder.href = buildWhatsAppUrl(SETTINGS.whatsappNumber, orderMessage());
     els.sendOrder.setAttribute('aria-disabled', 'false');
   }
-  if (!els.manualCopy.hidden && !empty) els.copyText.value = buildOrderMessage(items, state.byId, SETTINGS.businessName);
+  if (!els.manualCopy.hidden && !empty && state.pickup) els.copyText.value = orderMessage();
 }
 
 function updateCart() {
@@ -268,6 +348,24 @@ function addExtra(productId) {
 }
 
 function bindEvents() {
+  els.pickupDialog.addEventListener('cancel', (event) => {
+    if (!state.pickup || els.useLocation.disabled) event.preventDefault();
+  });
+  els.useLocation.addEventListener('click', useCurrentLocation);
+  els.pickupForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    try {
+      state.pickup = normalizePickupDetails(Object.fromEntries(new FormData(els.pickupForm)));
+    } catch (error) {
+      els.pickupError.textContent = error.message;
+      els.pickupError.hidden = false;
+      return;
+    }
+    els.pickupSummary.textContent = `${state.pickup.name} · Muelle: ${state.pickup.dock} · Río: ${state.pickup.river}${state.pickup.mapsUrl ? ' · Google Maps incluido' : ''}`;
+    els.pickupDialog.close();
+    renderCart();
+  });
+  $('[data-edit-pickup]').addEventListener('click', openPickupDetails);
   els.iceCreamFields.addEventListener('change', (event) => {
     if (event.target.matches('[data-ice-cream-portion], [data-ice-cream-flavor]')) updateIceCreamSelection();
   });
@@ -282,7 +380,7 @@ function bindEvents() {
     if (selectedPortionId()) showWizardStep(2, true);
   });
   els.wizardNextFlavors.addEventListener('click', () => {
-    if (selectedPortionId() && $$('[data-ice-cream-flavor]:checked', els.iceCreamFlavors).length) showWizardStep(3, true);
+    if (!els.wizardNextFlavors.disabled) showWizardStep(3, true);
   });
   $$('[data-wizard-back]').forEach((button) => button.addEventListener('click', () => {
     showWizardStep(Number(button.dataset.wizardBack), true);
@@ -293,8 +391,8 @@ function bindEvents() {
     event.preventDefault();
     const portion = state.byId.get(selectedPortionId());
     const flavors = $$('[data-ice-cream-flavor]:checked', els.iceCreamFlavors).map((input) => input.value);
-    if (!portion || !flavors.length || flavors.length > 3) {
-      toast('Elegí un tamaño y entre 1 y 3 gustos.');
+    if (!portion || !flavors.length || flavors.length > portion.maxFlavors) {
+      toast(portion ? `Elegí entre 1 y ${portion.maxFlavors} sabores para este tamaño.` : 'Elegí un tamaño antes de continuar.');
       return;
     }
     const result = cart.add(portion, 1, flavors);
@@ -341,8 +439,8 @@ function bindEvents() {
     if (!cart.isEmpty() && window.confirm('¿Vaciar todo tu pedido de helados?')) cart.clear();
   });
   els.copyOrder.addEventListener('click', async () => {
-    if (cart.isEmpty()) return;
-    const message = buildOrderMessage(cart.items, state.byId, SETTINGS.businessName);
+    if (cart.isEmpty() || !state.pickup) return;
+    const message = orderMessage();
     try {
       if (!navigator.clipboard?.writeText) throw new Error('El portapapeles no está disponible.');
       await navigator.clipboard.writeText(message);
@@ -360,7 +458,7 @@ function bindEvents() {
   window.addEventListener('storage', (event) => {
     if (event.key === SETTINGS.cartStorageKey && state.loaded) {
       const result = cart.reload(state.products);
-      if (result.removed) toast('Se quitaron artículos que ya no están disponibles.');
+      if (result.removed) toast('Se quitaron artículos no disponibles o que superan el límite de sabores. Volvé a armarlos.');
     }
   });
   $('[data-retry]').addEventListener('click', () => location.reload());
@@ -368,11 +466,15 @@ function bindEvents() {
 
 async function init() {
   bindEvents();
+  openPickupDetails();
   cart.subscribe(updateCart);
   try {
     const response = await fetch('data/helados.json', { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
+    if (data.portions.some((portion) => !Number.isInteger(portion.maxFlavors) || portion.maxFlavors < 1 || portion.maxFlavors > MAX_FLAVORS)) {
+      throw new Error('Los límites de sabores de las presentaciones son inválidos.');
+    }
     state.products = [...data.portions, ...data.extras].map((product) => ({
       ...product,
       category: 'Helados'
@@ -381,10 +483,11 @@ async function init() {
     if (state.byId.size !== state.products.length) throw new Error('Hay artículos repetidos en los datos de helados.');
     state.loaded = true;
     const result = cart.syncWithCatalog(state.products);
-    if (result.removed) toast('Se quitaron artículos que ya no están disponibles.');
+    if (result.removed) toast('Se quitaron artículos no disponibles o que superan el límite de sabores. Volvé a armarlos.');
 
     renderIceCreamOptions(data);
     els.iceCreamFields.disabled = false;
+    updateIceCreamSelection();
     $$('[data-open-cart]').forEach((button) => { button.disabled = false; });
     showWizardStep(1);
     els.builder.dataset.wizardReady = 'true';

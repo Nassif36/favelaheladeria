@@ -1,6 +1,7 @@
 import { formatMoney, formatQuantity } from './format.js';
+import { normalizePickupDetails } from './pickup.js';
 
-export function buildOrderMessage(items, productsById, businessName = 'Heladería Favela') {
+export function buildOrderMessage(items, productsById, businessName = 'Heladería Favela', pickupDetails = null) {
   if (!items.length) throw new Error('Agregá productos antes de preparar la consulta.');
   let pricedSubtotal = 0;
   let missingPrices = false;
@@ -9,7 +10,7 @@ export function buildOrderMessage(items, productsById, businessName = 'Heladerí
     if (!product) throw new Error('El pedido contiene un producto que no está en el catálogo.');
     const price = product.price === null
       ? 'precio a consultar'
-      : `${formatMoney(product.price)} por unidad (referencia)`;
+      : `${formatMoney(product.price)} por unidad`;
     if (product.price === null) missingPrices = true;
     else pricedSubtotal += product.price * item.quantity;
     const options = item.options?.length ? ` · Gustos: ${item.options.join(', ')}` : '';
@@ -18,8 +19,16 @@ export function buildOrderMessage(items, productsById, businessName = 'Heladerí
   const subtotal = pricedSubtotal > 0
     ? `${missingPrices ? 'Subtotal parcial estimado de productos con precio' : 'Subtotal estimado'}: ${formatMoney(pricedSubtotal)}`
     : '';
+  const pickup = pickupDetails ? normalizePickupDetails(pickupDetails) : null;
   return [
     '¡Hola! Quiero consultar por estos helados y extras:',
+    ...(pickup ? [
+      '',
+      `Nombre de quien retira: ${pickup.name}`,
+      `Muelle: ${pickup.dock}`,
+      `Río: ${pickup.river}`,
+      ...(pickup.mapsUrl ? [`Google Maps: ${pickup.mapsUrl}`] : [])
+    ] : []),
     '',
     ...lines,
     ...(subtotal ? ['', subtotal] : []),

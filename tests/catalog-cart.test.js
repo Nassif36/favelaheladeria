@@ -4,6 +4,8 @@ import { getPublicProducts, isSafeImagePath, validateCatalog } from '../js/lib/c
 import { createCart, MAX_QUANTITY } from '../js/lib/cart.js';
 import { formatMoney, parsePriceInput } from '../js/lib/format.js';
 import { buildOrderMessage, buildWhatsAppUrl } from '../js/lib/whatsapp.js';
+import { normalizePickupDetails } from '../js/lib/pickup.js';
+import { readFileSync } from 'node:fs';
 
 function product(overrides = {}) {
   return {
@@ -93,10 +95,59 @@ test('el carrito conserva por separado presentaciones con distintos gustos', () 
     { id: 'helado-cuarto', quantity: 1, options: ['Limón'] }
   ]);
   assert.throws(() => restored.add(helado, 1, ['Chocolate', 'Chocolate']), /repetir/);
-  assert.throws(() => restored.add(helado, 1, ['A', 'B', 'C', 'D']), /inválidas/);
+  assert.throws(() => restored.add(helado, 1, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']), /inválidas/);
   restored.setQuantity(helado, 2, ['Limón']);
   restored.remove('helado-cuarto', ['Chocolate', 'Vainilla']);
   assert.deepEqual(restored.items, [{ id: 'helado-cuarto', quantity: 2, options: ['Limón'] }]);
+});
+
+test('el carrito respeta los límites por tamaño y conserva hasta ocho gustos al recargar', () => {
+  const { portions } = JSON.parse(readFileSync(new URL('../data/helados.json', import.meta.url), 'utf8'));
+  const storage = memoryStorage();
+  const cart = createCart({ storage, key: 'cart' });
+  const flavors = ['Chocolate', 'Vainilla', 'Limón', 'Frutilla', 'Pistacho', 'Tramontana', 'Cereza', 'Marroc', 'Granizado'];
+  for (const [label, limit] of [['1/4 kg', 2], ['1/2 kg', 3], ['1 kg', 4], ['2 kg', 8]]) {
+    const portion = portions.find((item) => item.label === label);
+    assert.equal(portion.maxFlavors, limit);
+    cart.add(portion, 1, flavors.slice(0, limit));
+    assert.throws(() => cart.add(portion, 1, flavors.slice(0, limit + 1)), /permite hasta|inválidas/);
+  }
+  const restored = createCart({ storage, key: 'cart' });
+  assert.deepEqual(restored.syncWithCatalog(portions), { removed: 0 });
+  assert.deepEqual(restored.get('helado-1-kg', flavors.slice(0, 4)).options, flavors.slice(0, 4));
+  const eightFlavors = flavors.slice(0, 8);
+  assert.deepEqual(restored.get('helado-2-kg', eightFlavors).options, eightFlavors);
+  const message = buildOrderMessage(restored.items, new Map(portions.map((portion) => [portion.id, portion])));
+  assert.ok(message.includes(`Gustos: ${eightFlavors.join(', ')}`));
+  restored.setQuantity(portions.find((item) => item.label === '2 kg'), 2, eightFlavors);
+  assert.equal(restored.get('helado-2-kg', eightFlavors).quantity, 2);
+  restored.remove('helado-2-kg', eightFlavors);
+  assert.equal(restored.get('helado-2-kg', eightFlavors), null);
+});
+
+test('el carrito retira combinaciones guardadas que superan el nuevo límite', () => {
+  const storage = memoryStorage({ cart: JSON.stringify({
+    version: 1, items: [{ id: 'cuarto', quantity: 1, options: ['Chocolate', 'Vainilla', 'Limón'] }]
+  }) });
+  const cart = createCart({ storage, key: 'cart' });
+  assert.deepEqual(cart.syncWithCatalog([{ id: 'cuarto', maxFlavors: 2 }]), { removed: 1 });
+  assert.equal(cart.isEmpty(), true);
+});
+
+test('los datos de retiro exigen nombre, muelle y río y admiten Maps opcional', () => {
+  const valid = { name: ' Prueba ', dock: ' Muelle de prueba ', river: ' Río de prueba ' };
+  assert.deepEqual(normalizePickupDetails(valid), {
+    name: 'Prueba', dock: 'Muelle de prueba', river: 'Río de prueba', mapsUrl: ''
+  });
+  for (const field of ['name', 'dock', 'river']) {
+    assert.throws(() => normalizePickupDetails({ ...valid, [field]: '   ' }), /Completá/);
+  }
+  for (const mapsUrl of ['https://maps.app.goo.gl/ejemplo', 'https://www.google.com/maps?q=-34,-58', 'https://goo.gl/maps/ejemplo']) {
+    assert.equal(normalizePickupDetails({ ...valid, mapsUrl }).mapsUrl, mapsUrl);
+  }
+  for (const mapsUrl of ['no-es-url', 'javascript:alert(1)', 'https://google.com.ejemplo.org/maps', 'https://www.google.com/search?q=maps']) {
+    assert.throws(() => normalizePickupDetails({ ...valid, mapsUrl }), /enlace/);
+  }
 });
 
 test('el carrito ignora stock anterior y solo elimina productos ausentes', () => {
@@ -160,6 +211,15 @@ test('WhatsApp presenta una consulta sin inventar totales ni confirmar una compr
   );
   assert.match(iceCreamMessage, /Gustos: Chocolate, Vainilla/);
   assert.match(iceCreamMessage, /Subtotal estimado: \$\s*7\.000/);
+  assert.doesNotMatch(iceCreamMessage, /referencia/i);
+  const pickup = { name: 'Prueba', dock: 'Muelle de prueba', river: 'Río de prueba', mapsUrl: 'https://maps.app.goo.gl/ejemplo' };
+  const pickupMessage = buildOrderMessage([{ id: known.id, quantity: 1 }], byId, 'Favela', pickup);
+  assert.match(pickupMessage, /Nombre de quien retira: Prueba/);
+  assert.match(pickupMessage, /Muelle: Muelle de prueba/);
+  assert.match(pickupMessage, /Río: Río de prueba/);
+  assert.match(pickupMessage, /Google Maps: https:\/\/maps.app.goo.gl\/ejemplo/);
+  const withoutMaps = buildOrderMessage([{ id: known.id, quantity: 1 }], byId, 'Favela', { ...pickup, mapsUrl: '' });
+  assert.doesNotMatch(withoutMaps, /Google Maps:/);
   const url = new URL(buildWhatsAppUrl('5491168936322', mixed));
   assert.equal(url.hostname, 'wa.me');
   assert.equal(url.searchParams.get('text'), mixed);

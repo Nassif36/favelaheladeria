@@ -1,7 +1,8 @@
 export const MAX_QUANTITY = 500;
+export const MAX_FLAVORS = 8;
 
 function normalizeOptions(options) {
-  if (!Array.isArray(options) || options.length > 3 ||
+  if (!Array.isArray(options) || options.length > MAX_FLAVORS ||
       options.some((option) => typeof option !== 'string' || !option.trim() || option.length > 100)) {
     throw new Error('Las opciones del producto son inválidas.');
   }
@@ -78,6 +79,9 @@ export function createCart({ storage, key, onError = (message, error) => console
       if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error('La cantidad debe ser un entero positivo.');
       validateProduct(product);
       const normalizedOptions = normalizeOptions(options);
+      if (product.maxFlavors && normalizedOptions.length > product.maxFlavors) {
+        throw new Error(`Esta presentación permite hasta ${product.maxFlavors} sabores.`);
+      }
       const limit = MAX_QUANTITY;
       const current = findItem(product.id, normalizedOptions);
       const requested = (current?.quantity ?? 0) + quantity;
@@ -126,10 +130,11 @@ export function createCart({ storage, key, onError = (message, error) => console
     },
 
     syncWithCatalog(products) {
-      const ids = new Set(products.map((product) => product.id));
+      const byId = new Map(products.map((product) => [product.id, product]));
       let removed = 0;
       items = items.filter((item) => {
-        if (!ids.has(item.id)) {
+        const product = byId.get(item.id);
+        if (!product || (product.maxFlavors && item.options?.length > product.maxFlavors)) {
           removed += 1;
           return false;
         }
