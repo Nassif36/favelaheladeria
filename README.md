@@ -18,6 +18,7 @@ Abrí `http://127.0.0.1:8080/` para la heladería y `http://127.0.0.1:8080/admin
 - `data\catalog.json` y `/admin/` se conservan para administración heredada. El catálogo inicial de ese panel copia **413 productos y 12 categorías** del respaldo validado de `inventario-almacen-pdf`; no se publica en la página de la heladería.
 - El pedido no reserva productos; la heladería debe confirmar gustos y disponibilidad por WhatsApp.
 - El WhatsApp se configura en `js\config.js`. Usá el número internacional sin espacios ni signos. Si falta o es inválido, se ofrece copiar el pedido en lugar de enviarlo.
+- En Cloudflare Pages, `_headers` exige revalidar el HTML, JavaScript y CSS públicos para evitar mezclar versiones tras una publicación. Al actualizar módulos incompatibles con versiones anteriores, cambiá también la versión de sus URLs en el HTML y en los imports correspondientes.
 
 ## Identidad visual
 

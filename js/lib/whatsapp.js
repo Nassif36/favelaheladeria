@@ -1,5 +1,5 @@
 import { formatMoney } from './format.js';
-import { normalizePickupDetails } from './pickup.js';
+import { normalizePickupDetails } from './pickup.js?v=20261203';
 
 export function buildOrderMessage(items, productsById, businessName = 'Heladería Favela', pickupDetails = null) {
   if (!items.length) throw new Error('Agregá productos antes de preparar la consulta.');

@@ -1,8 +1,8 @@
-import { SETTINGS } from './config.js';
-import { createCart, MAX_FLAVORS, MAX_QUANTITY } from './lib/cart.js';
+import { SETTINGS } from './config.js?v=20261203';
+import { createCart, MAX_FLAVORS, MAX_QUANTITY } from './lib/cart.js?v=20261203';
 import { escapeHtml, formatMoney, formatQuantity } from './lib/format.js';
-import { buildOrderMessage, buildWhatsAppUrl } from './lib/whatsapp.js';
-import { normalizePickupDetails } from './lib/pickup.js';
+import { buildOrderMessage, buildWhatsAppUrl } from './lib/whatsapp.js?v=20261203';
+import { normalizePickupDetails } from './lib/pickup.js?v=20261203';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
