@@ -33,7 +33,6 @@ export function buildOrderMessage(items, productsById, businessName = 'Heladerí
     ...lines,
     ...(subtotal ? ['', subtotal] : []),
     '',
-    'Compartiré mi ubicación por WhatsApp para cotizar el envío.',
     'El pedido no reserva productos y queda sujeto a confirmación de disponibilidad.',
     `Consulta preparada desde ${businessName}.`
   ].join('\n');
