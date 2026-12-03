@@ -1,0 +1,11 @@
+{
+  "name": "favela-almacen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Catálogo y consultas de Favela Almacén.",
+  "scripts": {
+    "serve": "node tools/servidor-local.mjs",
+    "test": "node --test"
+  }
+}

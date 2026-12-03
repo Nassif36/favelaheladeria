@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administración · Favela Almacén</title>
+  <link rel="icon" href="../assets/img/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body>
+  <header class="admin-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../" title="Ver sitio público">
+        <img src="../assets/img/logo.png" alt="" width="50" height="38">
+        <span><strong>Favela Almacén</strong> · Catálogo</span>
+      </a>
+      <a class="header-link" href="../" target="_blank" rel="noopener">Ver sitio ↗</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="banner" data-banner hidden></section>
+    <section class="panel review-notice">
+      Activá o desactivá productos para mostrarlos u ocultarlos. Dejá el precio vacío si no lo conocés; la tienda no controla existencias.
+      El catálogo es una copia y no se sincroniza automáticamente con el inventario.
+    </section>
+    <section class="banner banner-error" data-mode-warning role="alert" hidden></section>
+
+    <section class="panel summary" aria-label="Resumen">
+      <div class="stats" data-stats></div>
+      <div class="validation" data-validation></div>
+    </section>
+
+    <section class="panel actions" aria-label="Acciones">
+      <div class="action-group">
+        <label class="btn btn-primary file-btn">
+          Importar CSV
+          <input type="file" accept=".csv,text/csv,text/plain" data-csv-input>
+        </label>
+        <label class="btn file-btn">Importar JSON<input type="file" accept=".json,application/json" data-json-input></label>
+        <button class="btn" type="button" data-toggle-add>+ Agregar producto</button>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-gold" type="button" data-save>Guardar</button>
+        <button class="btn" type="button" data-export-json>Exportar catalog.json</button>
+        <button class="btn" type="button" data-export-csv>Exportar CSV</button>
+        <label class="inline-select">
+          Separador
+          <select data-csv-separator>
+            <option value=",">Coma (,)</option>
+            <option value=";">Punto y coma (;)</option>
+          </select>
+        </label>
+      </div>
+      <div class="action-group end">
+        <button class="btn btn-quiet" type="button" data-discard>Descartar cambios locales</button>
+      </div>
+    </section>
+
+    <form class="panel add-form" data-add-form hidden>
+      <h2>Nuevo producto</h2>
+      <div class="form-grid">
+        <label>Producto<input name="name" required maxlength="120" autocomplete="off"></label>
+        <label>Marca<input name="brand" maxlength="120" autocomplete="off"></label>
+        <label>Categoría<input name="category" required list="category-list" autocomplete="off"></label>
+        <label>Precio por unidad (ARS)<input name="price" inputmode="decimal" placeholder="A consultar" autocomplete="off"></label>
+        <label>Imagen (opcional)<input name="image" placeholder="assets/products/foto.webp o URL HTTPS" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" name="active" checked> Activo</label>
+      </div>
+      <p class="form-error" data-add-error hidden></p>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Agregar</button>
+        <label class="btn file-btn">Subir imagen…<input type="file" accept="image/*" data-upload-new disabled></label>
+        <button class="btn btn-quiet" type="button" data-toggle-add>Cancelar</button>
+      </div>
+    </form>
+
+    <section class="panel table-panel" aria-label="Productos">
+      <div class="filters">
+        <label class="search">
+          <span class="visually-hidden">Buscar</span>
+          <input type="search" placeholder="Buscar por producto, marca, categoría o ID…" data-search>
+        </label>
+        <select data-filter-category aria-label="Filtrar por categoría"></select>
+        <select data-filter-status aria-label="Filtrar por estado">
+          <option value="all">Todos</option>
+          <option value="active">Activos</option>
+          <option value="inactive">Inactivos</option>
+          <option value="unpriced">Sin precio</option>
+          <option value="errors">Con problemas</option>
+        </select>
+        <span class="filter-count" data-filter-count></span>
+      </div>
+      <div class="table-scroll">
+        <table class="products">
+          <thead>
+            <tr>
+              <th class="col-check" title="Visible en el sitio">Activo</th>
+              <th>Producto</th>
+              <th>Marca</th>
+              <th>Categoría</th>
+              <th class="col-price">Precio / unidad</th>
+              <th>Imagen y autorización</th>
+              <th>ID</th>
+              <th class="col-del"><span class="visually-hidden">Eliminar</span></th>
+            </tr>
+          </thead>
+          <tbody data-rows></tbody>
+        </table>
+      </div>
+      <p class="empty" data-table-empty hidden>No hay productos que coincidan con el filtro.</p>
+    </section>
+
+    <details class="panel help">
+      <summary>Cómo actualizar y publicar el catálogo</summary>
+      <ol>
+        <li>Importá un CSV con <code>producto,categoria,precio</code> o un JSON exportado por esta tienda. Se aceptan separadores <code>,</code> o <code>;</code>.</li>
+        <li>Revisá la vista previa: productos nuevos, precios modificados, filas con errores y productos que no vinieron en el CSV (podés elegir desactivarlos; nunca se borran solos).</li>
+        <li>Revisá en cada producto los datos de origen y definí tu precio de venta por unidad. Los productos sin precio se publican como "Precio a consultar".</li>
+        <li>Obtené permiso para usar cada foto y marcá su autorización. Las fotos nuevas o modificadas permanecen ocultas hasta confirmarla; las anteriores sin confirmación siguen visibles y requieren revisión. La autorización cubre también la galería.</li>
+        <li>Hacé clic en <strong>Guardar</strong>. En el sitio publicado se pide la contraseña del admin, se guarda <code>data/catalog.json</code> en GitHub y Cloudflare Pages publica la nueva versión en uno o dos minutos. En el servidor local (<code>npm run serve</code>) el archivo se guarda al instante.</li>
+        <li><strong>Exportar catalog.json</strong> queda como copia de respaldo o para reemplazar el archivo a mano.</li>
+      </ol>
+      <p>Las fotos propias se pueden agregar de dos maneras: con <strong>Subir imagen…</strong> (abre el explorador de archivos de tu computadora; la foto se convierte a WebP y se sube al sitio) o copiando el archivo en <code>assets/products/</code> y escribiendo su ruta; también podés usar URLs HTTPS autorizadas. Subir imágenes requiere el servidor local o Cloudflare Pages con la API configurada; en el sitio publicado se pide la contraseña del admin. Las galerías se editan con una ruta o URL por línea. Los cambios quedan como borrador en este navegador hasta que hacés clic en Guardar. Protegé <code>/admin/*</code> y <code>/api/*</code> con control de acceso.</p>
+    </details>
+  </main>
+
+  <datalist id="category-list" data-category-list></datalist>
+
+  <dialog class="modal" data-import-dialog aria-labelledby="import-title">
+    <form method="dialog" class="modal-inner">
+      <header class="modal-header">
+        <h2 id="import-title">Vista previa de importación</h2>
+        <p class="modal-sub" data-import-file></p>
+      </header>
+      <div class="modal-body">
+        <label class="import-mode" data-import-mode-label hidden>Cómo importar el JSON
+          <select data-import-mode><option value="merge">Combinar por ID; conservar los demás</option><option value="replace">Reemplazar todo el catálogo</option></select>
+        </label>
+        <div data-import-body></div>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-quiet" value="cancel" type="submit">Cancelar</button>
+        <button class="btn btn-primary" type="button" data-apply-import>Aplicar cambios</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-small" data-password-dialog aria-labelledby="password-title">
+    <form method="dialog" class="modal-inner">
+      <header class="modal-header">
+        <h2 id="password-title">Contraseña del admin</h2>
+        <p class="modal-sub" data-password-message>Ingresá la contraseña para guardar y publicar el catálogo. No se almacena en el navegador.</p>
+      </header>
+      <div class="modal-body">
+        <input class="password-input" type="password" autocomplete="current-password" required data-password-input aria-label="Contraseña">
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-quiet" value="cancel" type="submit" formnovalidate>Cancelar</button>
+        <button class="btn btn-gold" value="ok" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+</body>
+</html>

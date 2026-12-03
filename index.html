@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e93688">
+  <meta name="description" content="Elegí tus gustos y armá tu pedido de helados artesanales Favela por WhatsApp.">
+  <title>Heladería Favela | Helados artesanales</title>
+  <link rel="icon" href="assets/img/heladeria-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sabores">Ir al selector de helados</a>
+
+  <div class="announcement">
+    <span>Helados artesanales</span><span aria-hidden="true">✦</span><span>Zona 3 Bocas · Arroyo Santa Rosa 266</span>
+  </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="Heladería Favela, inicio">
+        <img class="brand-logo" src="assets/img/favela-logo.webp" alt="" width="436" height="290">
+      </a>
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="#sabores">Sabores</a>
+        <a href="#precios">Precios</a>
+        <a href="#como-pedir">Cómo pedir</a>
+        <a data-whatsapp-contact href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+      </nav>
+      <button class="cart-button" type="button" data-open-cart disabled aria-label="Abrir mi pedido">
+        <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg>
+        <span class="cart-button-label">Mi pedido</span>
+        <span class="cart-count" data-cart-count hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true">✦</span> UNA PAUSA CON SABOR A FELICIDAD</p>
+          <h1>Tu próximo<br><em>gusto favorito</em></h1>
+          <p class="hero-lead">Cremoso, frutal, bien chocolatoso. Elegí hasta tres gustos y armá tu helado como más te gusta.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#sabores">Armar mi helado <span aria-hidden="true">→</span></a>
+            <a class="button button-hero-outline" href="#precios">Ver tamaños y precios</a>
+          </div>
+          <div class="hero-note"><span class="hero-note-icon" aria-hidden="true">✓</span> Tu combinación, recién preparada para disfrutar.</div>
+        </div>
+        <div class="hero-art">
+          <img src="assets/img/heladeria-favela.webp" alt="Cono artesanal y potes de telgopor con helados de frutilla, vainilla, chocolate y menta" width="1536" height="1024" fetchpriority="high">
+          <div class="hero-art-label"><span aria-hidden="true">♥</span><div><strong>31 sabores</strong><small>¿Cuál vas a elegir?</small></div></div>
+          <span class="hero-spark hero-spark-one" aria-hidden="true">✳</span><span class="hero-spark hero-spark-two" aria-hidden="true">✦</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="highlights" aria-label="Lo mejor de Favela">
+      <div class="container highlights-inner">
+        <div><span class="highlight-icon"><svg class="icon" aria-hidden="true"><use href="#i-scoop"></use></svg></span><p><strong>31 sabores</strong><small>Para probar y combinar</small></p></div>
+        <div><span class="highlight-icon highlight-icon-pink"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></span><p><strong>Hasta 3 gustos</strong><small>En cada presentación</small></p></div>
+        <div><span class="highlight-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></span><p><strong>Pedí por WhatsApp</strong><small>Confirmamos disponibilidad</small></p></div>
+      </div>
+    </section>
+
+    <section id="sabores" class="ice-cream-section" aria-labelledby="ice-cream-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="eyebrow eyebrow-dark">ELEGÍ, COMBINÁ, DISFRUTÁ</p><h2 id="ice-cream-title">Armá tu helado</h2><p>Un tamaño, hasta tres gustos y algo rico para acompañar.</p></div>
+          <span class="section-decoration" aria-hidden="true">✿</span>
+        </div>
+
+        <section class="ice-cream-builder" aria-label="Selector de helados">
+          <div class="loading-state" data-loading role="status">Preparando los sabores...</div>
+          <div class="empty-state" data-error hidden>
+            <h3>No pudimos cargar los sabores.</h3>
+            <p>Revisá tu conexión e intentá nuevamente.</p>
+            <button class="button button-outline" type="button" data-retry>Reintentar</button>
+          </div>
+          <div class="wizard-progress wizard-only" data-wizard-progress aria-label="Progreso del pedido">
+            <p data-wizard-progress-text aria-live="polite"></p>
+            <ol>
+              <li data-wizard-indicator="1"><span>1</span> Tamaño</li>
+              <li data-wizard-indicator="2"><span>2</span> Gustos</li>
+              <li data-wizard-indicator="3"><span>3</span> Confirmar</li>
+            </ol>
+          </div>
+          <form id="ice-cream-form" data-ice-cream-form>
+            <fieldset class="ice-cream-fields" data-ice-cream-fields disabled>
+              <div class="selector-step wizard-panel" data-wizard-panel="1">
+                <div class="selector-step-heading"><span class="step-badge">01</span><div><h3 tabindex="-1" data-wizard-heading>Elegí el tamaño</h3><p>Todos los precios son de referencia.</p></div></div>
+                <div class="ice-cream-portions" data-ice-cream-portions role="radiogroup" aria-label="Presentación del helado"></div>
+                <button class="button button-primary wizard-only wizard-next" type="button" data-wizard-next="1" disabled>Continuar a gustos <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="selector-step flavor-step wizard-panel" data-wizard-panel="2">
+                <div class="selector-step-heading"><span class="step-badge step-badge-turquoise">02</span><div><h3 tabindex="-1" data-wizard-heading>Elegí tus gustos</h3><p>Podés elegir de uno a tres sabores.</p></div><strong class="flavor-counter"><span data-ice-cream-count aria-live="polite">0 de 3</span> gustos</strong></div>
+                <p class="wizard-selection wizard-only" data-wizard-portion></p>
+                <div class="flavor-tools"><span>Elegí tus favoritos</span><button class="link-button" type="button" data-clear-flavors>Limpiar selección</button></div>
+                <div class="ice-cream-flavors" data-ice-cream-flavors></div>
+                <div class="wizard-actions wizard-only">
+                  <button class="button button-outline" type="button" data-wizard-back="1">← Volver</button>
+                  <button class="button button-primary" type="button" data-wizard-next="2" disabled>Revisar pedido <span aria-hidden="true">→</span></button>
+                </div>
+              </div>
+              <button class="button button-primary ice-cream-submit desktop-submit" type="submit" data-ice-cream-submit disabled><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg> Agregar helado a mi pedido</button>
+            </fieldset>
+          </form>
+
+          <div class="wizard-panel" data-wizard-panel="3">
+            <div class="wizard-review wizard-only">
+              <div class="selector-step-heading"><span class="step-badge">03</span><div><h3 tabindex="-1" data-wizard-heading>Revisá tu helado</h3><p>Antes de agregarlo a tu pedido.</p></div></div>
+              <div class="wizard-summary">
+                <p><span>Tamaño</span><strong data-wizard-summary-portion></strong></p>
+                <p><span>Gustos</span><strong data-wizard-summary-flavors></strong></p>
+                <p><span>Precio de referencia</span><strong data-wizard-summary-price></strong></p>
+              </div>
+            </div>
+            <div class="ice-cream-extras">
+              <div class="extras-heading"><span class="extra-heading-icon" aria-hidden="true">✦</span><div><h3>¿Le sumamos algo?</h3><p>Un extra siempre viene bien.</p><p class="wizard-only">Los extras se agregan directamente al pedido.</p></div></div>
+              <div class="ice-cream-extra-list" data-ice-cream-extras></div>
+            </div>
+            <div class="wizard-actions wizard-only">
+              <button class="button button-outline" type="button" data-wizard-back="2">← Volver</button>
+              <button class="button button-primary" type="submit" form="ice-cream-form" data-wizard-submit disabled>Agregar helado</button>
+            </div>
+          </div>
+          <div class="wizard-panel wizard-only wizard-success" data-wizard-panel="4">
+            <span class="wizard-success-icon" aria-hidden="true">✓</span>
+            <h3 tabindex="-1" data-wizard-heading>¡Helado agregado!</h3>
+            <p>Tu combinación ya está en el pedido.</p>
+            <button class="button button-primary button-block" type="button" data-open-cart disabled>Ver mi pedido</button>
+            <button class="button button-outline button-block" type="button" data-wizard-restart>Armar otro helado</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="precios" class="prices-section" aria-labelledby="prices-title">
+      <div class="container">
+        <div class="section-heading section-heading-centered">
+          <div><p class="eyebrow eyebrow-dark">PARA CADA ANTOJO</p><h2 id="prices-title">Tamaños y precios</h2><p>Elegí el que va con vos. Los precios se confirman al hacer el pedido.</p></div>
+        </div>
+        <div class="price-cards" data-price-cards></div>
+        <p class="promo-note"><span aria-hidden="true">✦</span> Promo especial: 2 kg por $35.000</p>
+      </div>
+    </section>
+
+    <section id="como-pedir" class="how">
+      <div class="container how-inner">
+        <div class="how-intro"><p class="eyebrow">ASÍ DE FÁCIL</p><h2>Unos pasos<br><em>y a disfrutar.</em></h2><p>Prepará tu pedido online y escribinos. Te confirmamos disponibilidad y coordinamos la entrega.</p></div>
+        <ol class="how-steps">
+          <li><span>01</span><div><strong>Elegí tu tamaño</strong><p>Desde 1/4 kg hasta 2 kg para compartir.</p></div></li>
+          <li><span>02</span><div><strong>Combiná tus gustos</strong><p>Podés elegir hasta tres de nuestros sabores.</p></div></li>
+          <li><span>03</span><div><strong>Mandanos tu pedido</strong><p>Lo revisamos juntos por WhatsApp.</p></div></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand-footer" href="#inicio" aria-label="Heladería Favela, inicio">
+          <img class="brand-logo" src="assets/img/favela-logo.webp" alt="" width="436" height="290" loading="lazy">
+        </a>
+        <p>Un saborcito feliz, a un mensaje de distancia.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#sabores">Elegir sabores</a><a href="#precios">Precios</a><a data-whatsapp-contact href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+      </div>
+      <p class="footer-legal">Heladería Favela · Arroyo Santa Rosa 266, Zona 3 Bocas · Los precios y la disponibilidad se confirman al realizar el pedido.</p>
+      <p class="cart-warning" data-contact-warning hidden>WhatsApp no está configurado. Podés copiar tu pedido desde el resumen.</p>
+    </div>
+  </footer>
+
+  <dialog class="cart-drawer" data-cart-dialog aria-labelledby="cart-title">
+    <div class="drawer-inner">
+      <header class="drawer-header"><div><p class="eyebrow eyebrow-dark">CASI LISTO</p><h2 id="cart-title">Tu pedido</h2></div><button class="icon-button" type="button" data-close-cart aria-label="Cerrar pedido">×</button></header>
+      <div class="drawer-body">
+        <div class="cart-empty" data-cart-empty><span aria-hidden="true">♡</span><h3>Tu pedido está vacío</h3><p>Elegí un tamaño y tus gustos favoritos para empezar.</p><button class="button button-outline" type="button" data-close-cart>Elegir helado</button></div>
+        <ul class="cart-list" data-cart-list></ul>
+      </div>
+      <footer class="drawer-footer">
+        <div class="cart-estimate" data-cart-estimate hidden><span data-estimate-label></span><strong data-estimate-value></strong></div>
+        <p class="cart-disclaimer">Pedido sujeto a confirmación de sabores y disponibilidad. No es una compra ni una reserva.</p>
+        <a class="button button-whatsapp button-block" data-send-order target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Enviar pedido por WhatsApp</a>
+        <button class="button button-outline button-block" type="button" data-copy-order disabled>Copiar pedido</button>
+        <label class="manual-copy" data-manual-copy hidden>Seleccioná y copiá el texto<textarea data-copy-text readonly rows="6"></textarea></label>
+        <button class="link-button" type="button" data-clear-cart hidden>Vaciar pedido</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.6a8 8 0 0 1-11.9 7L4 20l1.3-3.8A8 8 0 1 1 20 11.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10.7h6M9 14h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.8c0 4.3-8.8 10-8.8 10S3.2 13.1 3.2 8.8A4.3 4.3 0 0 1 12 6.7a4.3 4.3 0 0 1 8.8 2.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-scoop" viewBox="0 0 24 24"><path d="M7.2 13.2 17 22l2.2-2.4-8.5-9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5a6.5 6.5 0 1 1 13 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "portions": [
+    { "id": "helado-cuarto-kg", "name": "Helado · 1/4 kg", "price": 7000, "label": "1/4 kg" },
+    { "id": "helado-medio-kg", "name": "Helado · 1/2 kg", "price": 11000, "label": "1/2 kg" },
+    { "id": "helado-1-kg", "name": "Helado · 1 kg", "price": 19000, "label": "1 kg" },
+    { "id": "helado-2-kg", "name": "Helado · 2 kg", "price": 35000, "label": "2 kg" }
+  ],
+  "flavors": [
+    {
+      "category": "Cremas",
+      "names": [
+        "Crema americana",
+        "Crema del cielo",
+        "Vainilla",
+        "Pistacho",
+        "Menta granizada",
+        "Frutilla a la crema",
+        "Banana split",
+        "Sambayón",
+        "Quinotos al whisky",
+        "Frutos del bosque",
+        "Crema Oreo",
+        "Tramontana",
+        "Banana Dolca",
+        "Cereza",
+        "Franui",
+        "Granizado",
+        "Mantecol",
+        "Marroc"
+      ]
+    },
+    {
+      "category": "Chocolates",
+      "names": [
+        "Chocolate",
+        "Chocolate granizado",
+        "Chocolate Favela",
+        "Chocolate Kinder",
+        "Chocolate amargo",
+        "Chocolate con almendras"
+      ]
+    },
+    {
+      "category": "Dulce de leche",
+      "names": [
+        "Dulce de leche",
+        "Dulce de leche granizado",
+        "Dulce de leche bombón"
+      ]
+    },
+    {
+      "category": "Al agua",
+      "names": ["Frutilla", "Limón", "Ananá", "Melón"]
+    }
+  ],
+  "extras": [
+    { "id": "extra-cucurucho", "name": "Cucurucho por unidad", "price": 500 },
+    { "id": "extra-vasitos", "name": "5 vasitos", "price": 1000 }
+  ]
+}
