@@ -2,7 +2,7 @@
 
 Tienda de helados artesanales para elegir una presentación, combinar gustos según el tamaño y enviar el pedido por WhatsApp. Hecha con HTML, CSS y JavaScript sin dependencias ni compilación; no incluye pagos, reservas ni confirmación automática.
 
-##  Ejecutar en esta computadora
+## Ejecutar en esta computadora
 
 Instalá Node.js 18 o posterior y ejecutá desde esta carpeta:
 
