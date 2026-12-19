@@ -5,6 +5,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { catalogFromSaveBody, validateCatalog } from '../js/lib/catalog.js';
 import { MAX_UPLOAD_BYTES, checkImageUpload, uploadedImageFile, uploadedImagePath } from '../js/lib/image-upload.js';
+import { validateHelados } from '../js/lib/helados.js';
 
 const PROJECT_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
@@ -58,9 +59,48 @@ async function readBody(request) {
   return (await readBuffer(request, MAX_BODY_BYTES, 'El catálogo es demasiado grande.')).toString('utf8');
 }
 
-export function createLocalServer({ root = PROJECT_ROOT, catalogPath = join(root, 'data', 'catalog.json') } = {}) {
+export function createLocalServer({ root = PROJECT_ROOT, catalogPath = join(root, 'data', 'catalog.json'), heladosPath = join(root, 'data', 'helados.json') } = {}) {
   const base = resolve(root);
   let writeQueue = Promise.resolve();
+
+  async function saveHelados(request, response) {
+    if (request.headers.origin !== `http://${request.headers.host}`) {
+      return send(response, 403, { error: 'Origen no permitido.' });
+    }
+    if ((request.headers['content-type'] || '').split(';')[0].trim().toLowerCase() !== 'application/json') {
+      return send(response, 415, { error: 'Los datos deben enviarse como JSON.' });
+    }
+    const previousRevision = request.headers['if-match'];
+    if (!previousRevision) return send(response, 428, { error: 'Falta la versión; recargá la página.' });
+    let catalog;
+    try {
+      catalog = validateHelados(JSON.parse(await readBody(request)));
+    } catch (error) {
+      return send(response, error.status || 400, { error: error.status ? error.message : `Datos inválidos: ${error.message}` });
+    }
+    const job = writeQueue.then(async () => {
+      const current = await readFile(heladosPath);
+      if (etag(current) !== previousRevision) return null;
+      catalog.updatedAt = new Date().toISOString();
+      const contents = `${JSON.stringify(catalog, null, 2)}\n`;
+      const temporaryPath = `${heladosPath}.${randomBytes(8).toString('hex')}.tmp`;
+      await writeFile(temporaryPath, contents, { encoding: 'utf8', flag: 'wx' });
+      try {
+        await rename(temporaryPath, heladosPath);
+      } catch (error) {
+        await unlink(temporaryPath).catch(() => {});
+        throw error;
+      }
+      return { catalog, revision: etag(Buffer.from(contents)) };
+    });
+    writeQueue = job.then(() => undefined, () => undefined);
+    const result = await job;
+    if (!result) return send(response, 409, { error: 'Los datos cambiaron en otra ventana.' });
+    return send(response, 200, { catalog: result.catalog, mode: 'local' }, undefined, {
+      ETag: result.revision,
+      'X-Catalog-Mode': 'local'
+    });
+  }
 
   async function saveCatalog(request, response) {
     if (request.headers.origin !== `http://${request.headers.host}`) {
@@ -161,9 +201,11 @@ export function createLocalServer({ root = PROJECT_ROOT, catalogPath = join(root
       /^\/js\/(?:[a-zA-Z0-9_-]+\.js|lib\/[a-zA-Z0-9_-]+\.js)$/.test(mapped) ||
       /^\/assets\/(?:img|products)\/[a-zA-Z0-9_-]+\.(?:svg|png|jpe?g|webp)$/.test(mapped);
     if (!allowed) return send(response, 404, 'No encontrado', 'text/plain; charset=utf-8');
-    const file = mapped === '/data/catalog.json' ? resolve(catalogPath) : resolve(base, `.${mapped}`);
+    const file = mapped === '/data/catalog.json' ? resolve(catalogPath)
+      : mapped === '/data/helados.json' ? resolve(heladosPath)
+      : resolve(base, `.${mapped}`);
     const relativePath = relative(base, file);
-    if (mapped !== '/data/catalog.json' && (relativePath.startsWith(`..${sep}`) || relativePath === '..')) {
+    if (!['/data/catalog.json', '/data/helados.json'].includes(mapped) && (relativePath.startsWith(`..${sep}`) || relativePath === '..')) {
       return send(response, 403, 'Prohibido', 'text/plain; charset=utf-8');
     }
     try {
@@ -192,6 +234,14 @@ export function createLocalServer({ root = PROJECT_ROOT, catalogPath = join(root
           return send(response, 200, contents, undefined, { ETag: etag(contents), 'X-Catalog-Mode': 'local' });
         }
         if (request.method === 'PUT') return await saveCatalog(request, response);
+        return send(response, 405, { error: 'Método no permitido.' });
+      }
+      if (pathname === '/api/helados') {
+        if (request.method === 'GET') {
+          const contents = await readFile(heladosPath);
+          return send(response, 200, contents, undefined, { ETag: etag(contents), 'X-Catalog-Mode': 'local' });
+        }
+        if (request.method === 'PUT') return await saveHelados(request, response);
         return send(response, 405, { error: 'Método no permitido.' });
       }
       if (request.method !== 'GET' && request.method !== 'HEAD') {

@@ -27,7 +27,8 @@ export function buildOrderMessage(items, productsById, businessName = 'Heladerí
       '',
       `Nombre de quien retira: ${pickup.name}`,
       `Muelle: ${pickup.dock}`,
-      `Río: ${pickup.river}`
+      `Río: ${pickup.river}`,
+      'Compartiré mi ubicación por WhatsApp para coordinar la entrega.'
     ] : []),
     '',
     ...lines,

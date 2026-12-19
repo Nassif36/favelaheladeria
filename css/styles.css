@@ -168,6 +168,7 @@
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 85px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); background: var(--cream); font-family: var(--font-body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+main, section, article, form, fieldset, dialog { min-width: 0; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
@@ -554,7 +555,27 @@ html[data-theme="catalogo"] .product-image { background: var(--paper); }
   .portion-card { gap: 6px; padding: 10px; }.portion-card-price { font-size: .76rem; }.portion-card-copy strong { font-size: .82rem; }
 }
 @media (max-width: 360px) {
-  .header-inner { gap: 8px; }.brand-logo { width: 84px; }.cart-button { gap: 5px; padding: 0 8px; }
+  .container { width: calc(100% - 22px); }
+  .announcement { flex-wrap: wrap; gap: 3px 7px; padding-inline: 8px; font-size: .52rem; }
+  .header-inner { gap: 8px; }.brand-logo { width: 80px; }.cart-button { gap: 5px; min-height: 40px; padding: 0 7px; font-size: .76rem; }
+  .cart-button-label { white-space: normal; }
+  .ice-cream-builder { padding: 14px; border-radius: 18px; }
+  .ice-cream-portions, .price-cards, .ice-cream-flavor-group > div { grid-template-columns: minmax(0, 1fr); }
+  .portion-card { width: 100%; }
+  .selector-step-heading { align-items: flex-start; flex-wrap: wrap; }
+  .flavor-counter { margin-left: 51px; }
+  .flavor-tools { align-items: flex-start; flex-direction: column; }
+  .hero-actions, .hero-actions .button { width: 100%; }
+  .hero h1 { font-size: clamp(2.35rem, 13vw, 3rem); overflow-wrap: anywhere; }
+  .hero-art-label { right: 0; max-width: calc(100% - 8px); }
+  .ice-cream-extra { padding: 10px; gap: 9px; }
+  .ice-cream-extra .button { padding-inline: 8px; }
+  .wizard-progress li { align-items: center; flex-direction: column; font-size: .64rem; text-align: center; }
+  .ice-cream-builder[data-wizard-ready="true"] .wizard-actions { flex-direction: column-reverse; }
+  .wizard-actions .button { width: 100%; }
+  .wizard-summary p { grid-template-columns: 1fr; gap: 2px; }
+  .wizard-summary strong { text-align: left; }
+  .drawer-header, .drawer-body, .drawer-footer { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

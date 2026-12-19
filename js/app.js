@@ -3,6 +3,7 @@ import { createCart, MAX_FLAVORS, MAX_QUANTITY } from './lib/cart.js?v=20261203'
 import { escapeHtml, formatMoney, formatQuantity } from './lib/format.js';
 import { buildOrderMessage, buildWhatsAppUrl } from './lib/whatsapp.js?v=20261203';
 import { normalizePickupDetails } from './lib/pickup.js?v=20261203';
+import { publicHelados, validateHelados } from './lib/helados.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -37,6 +38,7 @@ const els = {
   wizardNextFlavors: $('[data-wizard-next="2"]'),
   wizardSubmit: $('[data-wizard-submit]'),
   priceCards: $('[data-price-cards]'),
+  promoPrice: $('[data-promo-price]'),
   pickupDialog: $('[data-pickup-dialog]'),
   pickupForm: $('[data-pickup-form]'),
   pickupError: $('[data-pickup-error]'),
@@ -56,6 +58,8 @@ const els = {
   copyText: $('[data-copy-text]'),
   loading: $('[data-loading]'),
   error: $('[data-error]')
+  ,
+  flavorCounts: $$('[data-flavor-count]')
 };
 
 const state = { products: [], byId: new Map(), loaded: false, pickup: null };
@@ -172,6 +176,9 @@ function renderIceCreamOptions(data) {
       <h3>${escapeHtml(portion.label)}</h3>
       <strong>${formatMoney(portion.price)}</strong>
     </article>`).join('');
+  const promoPortion = data.portions.find((portion) => portion.label === '2 kg');
+  if (promoPortion) els.promoPrice.textContent = formatMoney(promoPortion.price);
+  else els.promoPrice.closest('.promo-note').hidden = true;
   els.iceCreamFlavors.innerHTML = data.flavors.map((group) => {
     const textureClass = FLAVOR_TEXTURE_CLASSES[group.category];
     if (!textureClass) throw new Error(`No hay una textura para la categoría ${group.category}.`);
@@ -414,7 +421,7 @@ async function init() {
   try {
     const response = await fetch('data/helados.json', { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const data = publicHelados(validateHelados(await response.json()));
     if (data.portions.some((portion) => !Number.isInteger(portion.maxFlavors) || portion.maxFlavors < 1 || portion.maxFlavors > MAX_FLAVORS)) {
       throw new Error('Los límites de sabores de las presentaciones son inválidos.');
     }
@@ -429,6 +436,7 @@ async function init() {
     if (result.removed) toast('Se quitaron artículos no disponibles o que superan el límite de sabores. Volvé a armarlos.');
 
     renderIceCreamOptions(data);
+    els.flavorCounts.forEach((element) => { element.textContent = String(data.flavors.reduce((sum, group) => sum + group.names.length, 0)); });
     els.iceCreamFields.disabled = false;
     updateIceCreamSelection();
     $$('[data-open-cart]').forEach((button) => { button.disabled = false; });
