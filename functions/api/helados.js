@@ -160,9 +160,16 @@ export async function handleSave(request, env, fetchImpl = fetch) {
     }
     catalog.updatedAt = new Date().toISOString();
     const response = await github.write(`${JSON.stringify(catalog, null, 2)}\n`, current.sha);
-    if (!response.ok) return json(response.status === 409 ? 409 : 502, { error: 'No se pudo guardar en GitHub.' });
+    if (response.status === 409) {
+      return json(409, { error: 'GitHub rechazó el guardado porque los datos cambiaron. Conservá el borrador y volvé a cargar los helados.' });
+    }
+    if (!response.ok) {
+      return json(502, { error: `GitHub respondió ${response.status} al guardar los helados. Revisá los permisos del token y la rama.` });
+    }
     const result = await response.json();
-    if (!SHA.test(result?.content?.sha || '')) throw new Error('GitHub no informó la nueva versión.');
+    if (!SHA.test(result?.content?.sha || '')) {
+      return json(502, { error: 'GitHub recibió el guardado, pero no informó la nueva versión. Recargá los helados antes de reintentar.' });
+    }
     const nextRevision = normalizeGithubRevision(`"${result.content.sha}"`);
     return json(200, { catalog, mode: 'github' }, {
       ETag: nextRevision,

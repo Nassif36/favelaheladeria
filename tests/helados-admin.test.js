@@ -4,6 +4,8 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { publicHelados, validateHelados } from '../js/lib/helados.js';
+import { passwordAuthorization } from '../js/lib/admin-api.js';
+import { handleSave } from '../functions/api/helados.js';
 import { createLocalServer } from '../tools/servidor-local.mjs';
 
 const initial = {
@@ -31,6 +33,46 @@ test('los helados se validan y ocultan sabores o artículos deshabilitados', () 
     ...initial,
     disabledFlavors: ['Chocolate']
   }), /deshabilitados/);
+});
+
+test('el guardado remoto explica rechazos de GitHub y conserva el conflicto', async () => {
+  const env = {
+    ADMIN_PASSWORD: 'clave-de-prueba',
+    GITHUB_TOKEN: 'token-de-prueba',
+    GITHUB_REPO: 'owner/repo'
+  };
+  const current = JSON.stringify(initial);
+  const sha = 'a'.repeat(40);
+
+  async function saveWithGithubStatus(status) {
+    const fetchImpl = async (url, options = {}) => {
+      if (options.method === 'PUT') return Response.json({ message: 'Rejected' }, { status });
+      return Response.json({
+        sha,
+        encoding: 'base64',
+        content: Buffer.from(current).toString('base64')
+      });
+    };
+    const request = new Request('https://tienda.example/api/helados', {
+      method: 'PUT',
+      headers: {
+        Origin: 'https://tienda.example',
+        Authorization: passwordAuthorization(env.ADMIN_PASSWORD),
+        'Content-Type': 'application/json',
+        'If-Match': `"${sha}"`
+      },
+      body: JSON.stringify(initial)
+    });
+    return handleSave(request, env, fetchImpl);
+  }
+
+  const forbidden = await saveWithGithubStatus(403);
+  assert.equal(forbidden.status, 502);
+  assert.match((await forbidden.json()).error, /GitHub respondió 403/);
+
+  const conflict = await saveWithGithubStatus(409);
+  assert.equal(conflict.status, 409);
+  assert.match((await conflict.json()).error, /los datos cambiaron/);
 });
 
 test('el servidor local lee y guarda data/helados.json con control de versión', async (t) => {
